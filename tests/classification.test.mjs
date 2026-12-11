@@ -31,3 +31,16 @@ test('线上分类使用同一目录与必填结构',()=>{
   assert.deepEqual(classificationSchema.required,Object.keys(C.fields));
 });
 
+
+test('本题目标独立于个人阶段，并联动科目目录',()=>{
+  assert.deepEqual(Object.keys(C.catalogForGoal('middle','考公')),['考公']);
+  assert.ok(C.catalogForGoal('middle','考公')['考公'].includes('行测'));
+  assert.deepEqual(Object.keys(C.catalogForGoal('junior','考研')),['考研','考研专业课']);
+  assert.ok(C.catalogForGoal('middle','日常学习')['小学']);
+  assert.ok(C.catalogForGoal('middle','日常学习')['数学类']);
+  assert.ok(C.catalogForGoal('middle',C.pending)['考公']);
+  assert.ok(C.catalogForGoal('primary','职业考试')['教师考试']);
+  const ctx=JSON.parse(classContext({stage:'junior',goal:'考公',goals:['日常学习']}));
+  assert.deepEqual(Object.keys(ctx['候选学科']),['考公']);
+  assert.match(JSON.stringify(ctx),/言语理解与表达/);
+});

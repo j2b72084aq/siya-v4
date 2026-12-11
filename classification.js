@@ -37,6 +37,19 @@ const Classification = (() => {
     const base = groups[stages[stage]] ? [stages[stage]] : stage==='middle'?['初中','高中']:higher;
     return Object.fromEntries([...base,...selected.flatMap(g=>exams[g] || (groups[g]?[g]:[]))].map(k=>[k,groups[k]]));
   }
+  // The current question's goal controls the directory; the profile stage only orders it.
+  function catalogForGoal(stage, goal, selected = []) {
+    const academic=['小学','初中','高中',...higher];
+    const preferred=Object.keys(catalog(stage,[]));
+    const academicOrdered=[...new Set([...preferred,...academic])];
+    let keys;
+    if(goal==='中考'||goal==='高考'||goal==='考研'||goal==='职业考试') keys=exams[goal];
+    else if(['考公','事业单位','专升本','语言考试'].includes(goal)) keys=[goal];
+    else if(goal==='专业课') keys=higher;
+    else if(goal==='日常学习'||goal==='自主学习') keys=academicOrdered;
+    else keys=[...new Set([...Object.keys(catalog(stage,selected)),...academicOrdered,...Object.keys(groups)])];
+    return Object.fromEntries(keys.map(k=>[k,groups[k]]));
+  }
   const modules = {
     考研政治:'马原 毛中特 史纲 思修法基 习思想 形势与政策',行测:'政治理论 常识判断 言语理解与表达 数量关系 判断推理 资料分析',
     申论:'归纳概括 综合分析 提出对策 应用文写作 文章写作',岗位专业科目:'公安 金融监管 证监 外语水平测试',
@@ -89,7 +102,7 @@ const Classification = (() => {
     }
     return [...result].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'zh'));
   }
-  return {pending,fields,goals,stages,styles,modules,catalog,term,clean,merge,simulate,normalizeRecord,counts};
+  return {pending,fields,goals,stages,styles,modules,catalog,catalogForGoal,term,clean,merge,simulate,normalizeRecord,counts};
 })();
 if(typeof module!=='undefined') module.exports=Classification;
 

@@ -161,6 +161,19 @@ const Classification = (() => {
     const base = groups[stages[stage]] ? [stages[stage]] : stage==='middle'?['初中','高中']:higher;
     return Object.fromEntries([...base,...selected.flatMap(g=>exams[g] || (groups[g]?[g]:[]))].map(k=>[k,groups[k]]));
   }
+  // The current question's goal controls the directory; the profile stage only orders it.
+  function catalogForGoal(stage, goal, selected = []) {
+    const academic=['小学','初中','高中',...higher];
+    const preferred=Object.keys(catalog(stage,[]));
+    const academicOrdered=[...new Set([...preferred,...academic])];
+    let keys;
+    if(goal==='中考'||goal==='高考'||goal==='考研'||goal==='职业考试') keys=exams[goal];
+    else if(['考公','事业单位','专升本','语言考试'].includes(goal)) keys=[goal];
+    else if(goal==='专业课') keys=higher;
+    else if(goal==='日常学习'||goal==='自主学习') keys=academicOrdered;
+    else keys=[...new Set([...Object.keys(catalog(stage,selected)),...academicOrdered,...Object.keys(groups)])];
+    return Object.fromEntries(keys.map(k=>[k,groups[k]]));
+  }
   const modules = {
     考研政治:'马原 毛中特 史纲 思修法基 习思想 形势与政策',行测:'政治理论 常识判断 言语理解与表达 数量关系 判断推理 资料分析',
     申论:'归纳概括 综合分析 提出对策 应用文写作 文章写作',岗位专业科目:'公安 金融监管 证监 外语水平测试',
@@ -213,7 +226,7 @@ const Classification = (() => {
     }
     return [...result].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'zh'));
   }
-  return {pending,fields,goals,stages,styles,modules,catalog,term,clean,merge,simulate,normalizeRecord,counts};
+  return {pending,fields,goals,stages,styles,modules,catalog,catalogForGoal,term,clean,merge,simulate,normalizeRecord,counts};
 })();
 if(typeof module!=='undefined') module.exports=Classification;
 
@@ -257,15 +270,29 @@ function editor(host,record,onSave){
   const grid=document.createElement('div');grid.className='class-grid';details.append(grid);
   const controls={};
   const uid='cl-'+host.id;
-  const catalogs=C.catalog(record.stage||currentStage(),[...new Set([...selectedGoals(),record.goal])]);
+  let catalogs={};
   function field(label,input){const wrap=document.createElement('label');wrap.append(label,input);grid.append(wrap);}
-  const category=document.createElement('select'),chooser=document.createElement('select');category.add(new Option('选择课程类别',''));
-  for(const name of Object.keys(catalogs)){
-    category.add(new Option(name,name));
-    
+  const goal=document.createElement('select');
+  for(const g of [C.pending,...C.goals])goal.add(new Option(g,g));
+  goal.value=C.goals.includes(record.goal)?record.goal:C.pending;goal.dataset.field='goal';
+  field('本题学习目标',goal);
+  const category=document.createElement('select'),chooser=document.createElement('select');
+  function showGroup(subject=''){
+    chooser.replaceChildren(new Option('快速选择，或在下方自定义',''));
+    for(const s of catalogs[category.value]||[])chooser.add(new Option(s,s));
+    if((catalogs[category.value]||[]).includes(subject))chooser.value=subject;
   }
-  function showGroup(){chooser.replaceChildren(new Option('选择科目或填写自定义学科',''));for(const s of catalogs[category.value]||[])chooser.add(new Option(s,s));}
-  category.onchange=showGroup;showGroup();field('课程类别',category);field('预设科目',chooser);
+  function refreshCatalog(subject=''){
+    catalogs=C.catalogForGoal(record.stage||currentStage(),goal.value,selectedGoals());
+    category.replaceChildren(new Option('选择科目类别',''));
+    for(const name of Object.keys(catalogs))category.add(new Option(name,name));
+    const matches=Object.keys(catalogs).filter(k=>catalogs[k].includes(subject));
+    category.value=matches.includes(category.dataset.previous)?category.dataset.previous:matches[0]||(Object.keys(catalogs).length===1?Object.keys(catalogs)[0]:'');
+    category.dataset.previous=category.value;
+    showGroup(subject);
+  }
+  category.onchange=()=>{category.dataset.previous=category.value;showGroup(controls.subject?.value||'');};
+  field('科目类别',category);field('快速选择科目',chooser);
   const list=document.createElement('datalist');list.id=uid+'-modules';grid.append(list);
   function modules(){list.replaceChildren(...(C.modules[controls.subject.value]||'').split(' ').filter(Boolean).map(s=>new Option(s)));}
   const changed=new Set();
@@ -273,19 +300,32 @@ function editor(host,record,onSave){
     const input=document.createElement('input');input.maxLength=80;input.value=values[key]===C.pending?'':values[key];input.placeholder=C.pending+' / 自定义';
     input.oninput=()=>{changed.add(key);if(key==='subject') modules();};controls[key]=input;
     if(key==='module')input.setAttribute('list',list.id);
-    field(label,input);
+    field(key==='subject'?'学科 / 科目（可自定义）':label,input);
   }
-  modules();chooser.onchange=()=>{if(chooser.value){controls.subject.value=chooser.value;controls.subject.oninput();}};
-  const goal=document.createElement('select');
-  for(const g of [C.pending,...C.goals])goal.add(new Option(g,g));goal.value=record.goal||C.pending;goal.dataset.field='goal';field('本题学习目标',goal);
+  modules();refreshCatalog(values.subject);
+  chooser.onchange=()=>{
+    if(chooser.value){
+      if(C.term(controls.subject.value)!==chooser.value){
+        for(const k of ['module','point']){controls[k].value='';changed.add(k);}
+      }
+      controls.subject.value=chooser.value;controls.subject.oninput();
+    }
+  };
+  goal.onchange=()=>refreshCatalog(controls.subject.value);
+  const hint=document.createElement('small');hint.className='muted-note';
+  hint.textContent='先选本题目标，科目目录会随之更新；学习阶段仅用于调整引导方式。已填写的内容保留，可自行修改；未列出的科目可直接输入。';
+  details.append(hint);
   const btn=document.createElement('button');btn.type='button';btn.className='outline';btn.textContent='确认分类';details.append(btn);
-  function commit(){
-    for(const k of Object.keys(C.fields)) if(controls[k].value.trim()||changed.has(k)){
-      record[k]=C.term(controls[k].value);if(!record.locks.includes(k))record.locks.push(k);
+  function commit(confirmAll=false){
+    if(!Array.isArray(record.locks))record.locks=[];
+    for(const k of Object.keys(C.fields)) if(changed.has(k)||(confirmAll&&controls[k].value.trim())){
+      record[k]=C.term(controls[k].value);
+      if(record[k]===C.pending)record.locks=record.locks.filter(x=>x!==k);
+      else if(!record.locks.includes(k))record.locks.push(k);
     }
     record.goal=goal.value;
   }
-  btn.onclick=()=>{commit();onSave();};
+  btn.onclick=()=>{commit(true);onSave();};
   host.replaceChildren(details);
   return ()=>{if(changed.size||goal.value!==record.goal)commit();};
 }
@@ -459,6 +499,7 @@ async function readPhoto(file){
 }
 async function recognizePhoto(){
  if(!photoData)return;
+ flushEntry();
  const version=photoVersion,original=$('#question').value;photoBusy(true);$('#photo-status').textContent='GPT-5.4 正在读取照片中的题目…';
  const controller=new AbortController();photoController=controller;const timer=setTimeout(()=>controller.abort(),45000);
  try{

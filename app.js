@@ -131,6 +131,7 @@ async function readPhoto(file){
 }
 async function recognizePhoto(){
  if(!photoData)return;
+ flushEntry();
  const version=photoVersion,original=$('#question').value;photoBusy(true);$('#photo-status').textContent='GPT-5.4 正在读取照片中的题目…';
  const controller=new AbortController();photoController=controller;const timer=setTimeout(()=>controller.abort(),45000);
  try{
