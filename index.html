@@ -2,7 +2,7 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>再想一次 · 智能错题对话日记</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,13 +14,13 @@
       <aside class="sidebar">
         <a class="brand" href="#home"><span class="brand-mark">↺</span><span>再想一次</span></a>
         <p class="brand-subtitle">智能错题对话日记</p>
-        <nav>
-          <button class="nav-item active" data-page="home"><span>⌂</span>今日</button>
-          <button class="nav-item" data-page="new"><span>＋</span>记录错题</button>
-          <button class="nav-item" data-page="diary"><span>▤</span>错题日记</button>
-          <button class="nav-item" data-page="report"><span>◔</span>成长报告</button>
-          <button class="nav-item" data-page="profile"><span>◎</span>个人主页</button>
-          <button class="nav-item" data-page="teacher" hidden><span>▤</span>班级学情</button>
+        <nav aria-label="主要功能">
+          <button class="nav-item active" data-page="home" aria-label="今日"><span>⌂</span>今日</button>
+          <button class="nav-item" data-page="new" aria-label="记录错题"><span>＋</span>记录错题</button>
+          <button class="nav-item" data-page="diary" aria-label="错题日记"><span>▤</span>错题日记</button>
+          <button class="nav-item" data-page="report" aria-label="成长报告"><span>◔</span>成长报告</button>
+          <button class="nav-item" data-page="profile" aria-label="个人主页"><span>◎</span>个人主页</button>
+          <button class="nav-item" data-page="teacher" aria-label="班级学情" hidden><span>▤</span>班级学情</button>
         </nav>
         <div class="side-tip"><span>✦</span><p>错误不是终点，<br>它是下一次做对的线索。</p></div>
       </aside>
@@ -59,7 +59,7 @@
 
         <section id="chat" class="page">
           <header class="simple-header compact"><p class="eyebrow">第 2 步，共 2 步 · 引导式复盘</p><h1>别急，让我们回到当时。</h1><p id="chat-intro">思芽会结合题目和你的回答，每次聚焦一个问题，陪你找到真正的卡点。</p><div class="stage-bar"><span class="stage-pill static" id="chat-stage-pill"></span><span class="quick-tag" id="quick-tag" hidden>⚡ 快速复盘模式</span><label class="stage-switch">切换阶段<select id="chat-stage"><option value="primary">小学阶段</option><option value="middle">中学阶段</option><option value="university">大学阶段</option><option value="adult">成年学习者</option></select></label></div></header>
-          <div class="chat-layout"><div class="problem-note"><p class="eyebrow">本次错题</p><p id="chat-question"></p><div><span>你的答案</span><b id="chat-my-answer"></b></div><div><span>正确答案</span><b id="chat-correct-answer"></b></div></div><div class="chat-card"><p id="chat-status" class="chat-status" role="status"></p><div id="messages" class="messages" role="log" aria-live="polite"></div><form id="chat-form" class="chat-input"><input id="chat-answer" maxlength="4000" aria-label="你的回答" autocomplete="off" placeholder="在这里写下你的想法…" /><button class="send" type="submit">↑</button></form><div class="chat-actions"><button id="retry-chat" class="text-btn" type="button" hidden>重试 AI</button><button id="summarize-chat" class="text-btn" type="button">整理本次复盘</button></div></div></div>
+          <div class="chat-layout"><div class="problem-note"><p class="eyebrow">本次错题</p><p id="chat-question"></p><div><span>你的答案</span><b id="chat-my-answer"></b></div><div><span>正确答案</span><b id="chat-correct-answer"></b></div></div><div class="chat-card"><p id="chat-status" class="chat-status" role="status"></p><div id="messages" class="messages" role="log" aria-live="polite"></div><form id="chat-form" class="chat-input"><input id="chat-answer" maxlength="4000" aria-label="你的回答" autocomplete="off" placeholder="在这里写下你的想法…" /><button class="send" type="submit" aria-label="发送回答">↑</button></form><div class="chat-actions"><button id="retry-chat" class="text-btn" type="button" hidden>重试 AI</button><button id="summarize-chat" class="text-btn" type="button">整理本次复盘</button></div></div></div>
         </section>
 
         <section id="self-reflect" class="page">
