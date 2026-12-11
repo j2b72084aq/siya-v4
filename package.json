@@ -1,0 +1,14 @@
+{
+  "name": "mistake-review-diary",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "build": "node build.mjs"
+  },
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "openai": "^7.47.0"
+  },
+  "private": true
+}

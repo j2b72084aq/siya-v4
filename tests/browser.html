@@ -1,0 +1,60 @@
+<!doctype html><meta charset="utf-8"><title>V4 浏览器回归</title>
+<button id="run">在空白测试来源运行</button><pre id="log"></pre><iframe title="V4 独立预览" style="width:98%;height:50vh"></iframe>
+<script>
+const frame=document.querySelector('iframe'), output=document.querySelector('pre');
+const key='rethink-preview-v2';
+const pause=()=>new Promise(resolve=>setTimeout(resolve,20));
+async function until(fn){for(let i=0;i<200;i++){if(fn())return;await pause()}throw Error('页面未进入预期状态')}
+function check(name,value){if(!value)throw Error(name);output.textContent+='通过 '+name+'\n'}
+document.querySelector('button').onclick=async function(){
+  if(localStorage.length){output.textContent='请使用独立空白测试来源或新的浏览器配置。';return}
+  this.disabled=true;
+  try{
+    localStorage.setItem(key,JSON.stringify([{id:'old',subject:'生物',question:'V2历史题',errors:['审题'],practice:[]}]));
+    localStorage.setItem('learning-stage','middle');
+    frame.src='../再想一次_V4_本地预览.html';await new Promise(resolve=>frame.onload=resolve);
+    const d=frame.contentDocument, $=s=>d.querySelector(s), click=s=>$(s).click();
+    const change=(s,v)=>{const el=typeof s==='string'?$(s):s;el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));};
+    const records=()=>JSON.parse(localStorage.getItem(key));
+    click('#choose-student');click('[data-page=profile]');click('[data-stage=junior]');
+    click('#goal-options input[value="考公"]');check('多目标设置',d.querySelectorAll('#goal-options input:checked').length===2);
+    click('[data-page=new]');change('#question','一道欧姆定律计算题');change('#my-answer','2');change('#correct-answer','3');change('#thinking','电阻代入错误');
+    check('文本录入模拟识别',$('#entry-class summary').textContent.includes('物理 / 电学 / 欧姆定律 / 计算题'));
+    click('#entry-class summary');
+    change($('#entry-class input:nth-of-type(1)'),'电路实验');change($('#entry-class [data-field=goal]'),'日常学习');
+    click('#entry-class button');$('#mistake-form').requestSubmit();
+    await until(()=>!$('#summarize-chat').disabled);click('#summarize-chat');await until(()=>$('#self-reflect').classList.contains('active'));click('#reflection-skip');await until(()=>$('#result').classList.contains('active'));
+    const saved=records().at(-1);
+    check('两轮复盘保留人工值及目标',saved.subject==='电路实验'&&saved.locks.includes('subject')&&saved.goal==='日常学习');
+    check('旧记录兼容',records()[0].subject==='生物学'&&records()[0].point==='待确认'&&records()[0].errors[0]==='审题');
+    click('#result-class summary');change(d.querySelectorAll('#result-class input')[2],'等效电阻');click('#result-class button');
+    click('#practice-start');await until(()=>!$('#practice-form').hidden);change('#practice-answer','99');$('#practice-form').requestSubmit();
+    await until(()=>$('#chat').classList.contains('active')&&!$('#summarize-chat').disabled);
+    check('关联错题继承确认分类',records().at(-1).point==='等效电阻'&&records().at(-1).parentId===saved.id);
+    click('#summarize-chat');await until(()=>$('#self-reflect').classList.contains('active'));click('#reflection-skip');
+    for(const n of [2,3]){
+      await until(()=>$('#result').classList.contains('active')&&!$('#practice-form').hidden&&$('#practice-status').textContent.includes(n+' / 3'));
+      change('#practice-answer','99');$('#practice-form').requestSubmit();
+      await until(()=>$('#chat').classList.contains('active')&&!$('#summarize-chat').disabled);
+      click('#summarize-chat');await until(()=>$('#self-reflect').classList.contains('active'));click('#reflection-skip');
+    }
+    await until(()=>$('#result').classList.contains('active')&&$('#practice-status').textContent.includes('三道'));
+    check('三次答错后关闭且三次反思留存',records().find(e=>e.id===saved.id).practice.filter(p=>p.reflection).length===3&&$('#practice-start').hidden);
+    click('[data-page=profile]');click('#goal-options input[value="日常学习"]');
+    click('[data-page=diary]');for(const [k,v] of Object.entries({subject:'电路实验',module:'电学',point:'等效电阻',goal:'日常学习'}))change('#filter-'+k,v);
+    change('#diary-search','欧姆定律');check('切目标后多条件筛选与搜索',d.querySelectorAll('#diary-list article').length===1);
+    click('#diary-list [data-entry]');click('#detail-class summary');change(d.querySelectorAll('#detail-class input')[2],'串联电阻');click('#detail-class button');
+    click('[data-page=report]');check('知识点更新且原题去重',$('#report-class').textContent.includes('串联电阻（1题）')&&!$('#report-class').textContent.includes('等效电阻'));
+    click('[data-page=home]');check('首页与报告一致',$('#home-class').textContent.includes('串联电阻（1题）'));
+    click('[data-page=new]');change('#question','信息不足的题');check('信息不足待确认',$('#entry-class summary').textContent.includes('待确认 / 待确认 / 待确认'));
+    const canvas=d.createElement('canvas');canvas.width=16;canvas.height=16;
+    const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));const transfer=new DataTransfer();transfer.items.add(new File([blob],'test.png',{type:'image/png'}));
+    $('#photo-input').files=transfer.files;$('#photo-input').dispatchEvent(new Event('change'));
+    await until(()=>$('#question').value.includes('女生'));check('图片上传进入模拟识别并分类',$('#entry-class summary').textContent.includes('百分数应用'));
+    $('#mistake-form').requestSubmit();await until(()=>$('#chat').classList.contains('active')&&!$('#summarize-chat').disabled);click('#summarize-chat');await until(()=>$('#self-reflect').classList.contains('active'));click('#reflection-skip');await until(()=>$('#result').classList.contains('active'));click('#practice-skip');
+    check('首题跳过不计错',records().at(-1).practiceClosed&&records().at(-1).practice.length===0);
+    output.textContent+='全部通过';
+  }catch(e){output.textContent+='失败 '+e.message}
+};
+</script>
+

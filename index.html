@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>再想一次 · 智能错题对话日记</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#home"><span class="brand-mark">↺</span><span>再想一次</span></a>
+        <p class="brand-subtitle">智能错题对话日记</p>
+        <nav>
+          <button class="nav-item active" data-page="home"><span>⌂</span>今日</button>
+          <button class="nav-item" data-page="new"><span>＋</span>记录错题</button>
+          <button class="nav-item" data-page="diary"><span>▤</span>错题日记</button>
+          <button class="nav-item" data-page="report"><span>◔</span>成长报告</button>
+          <button class="nav-item" data-page="profile"><span>◎</span>个人主页</button>
+          <button class="nav-item" data-page="teacher" hidden><span>▤</span>班级学情</button>
+        </nav>
+        <div class="side-tip"><span>✦</span><p>错误不是终点，<br>它是下一次做对的线索。</p></div>
+      </aside>
+
+      <main>
+        <section id="home" class="page active">
+          <header class="topbar"><div><p class="eyebrow"><span id="today-date"></span></p><h1>今天，想明白哪一道题？</h1></div><div class="topbar-right"><button class="stage-pill" type="button" id="home-stage-pill" aria-label="修改学习阶段"></button><button class="avatar" data-go="profile" aria-label="个人主页">同</button></div></header>
+          <div class="hero-card"><div><p class="eyebrow">学习，是一个循序渐进的过程</p><h2>把错误，变成<br><em>你的学习线索。</em></h2><p>记录一次真实的思考过程。思芽不会急着给答案，而是陪你找到“为什么会错”。</p><button class="primary go-new">开始一次复盘 <span>→</span></button></div><div class="hero-illustration"><div class="orbit orbit1"></div><div class="orbit orbit2"></div><div class="bubble b1">为什么？</div><div class="bubble b2">我发现了！</div><div class="face">◕‿◕</div></div></div>
+
+          <div class="section-title"><h2>你的学习轨迹</h2><button class="text-btn" data-go="report">查看报告 →</button></div>
+          <div class="metrics" id="metrics"></div><div id="home-garden"></div>
+          <div class="section-title"><h2>待巩固错题</h2><button class="text-btn" id="pending-all">查看全部 →</button></div><div id="pending-list" class="recent-list"></div><div id="home-class"></div><div class="recent-wrap"><div class="section-title"><h2>最近的错题日记</h2><button class="text-btn" data-go="diary">查看全部 →</button></div><div id="recent-list" class="recent-list"></div></div>
+        </section>
+
+        <section id="new" class="page">
+          <header class="simple-header"><button class="back" data-go="home">← 返回</button><p class="eyebrow">第 1 步，共 2 步</p><h1>先把当时的想法写下来</h1><p>不需要写得完美，真实比正确更重要。</p></header>
+          <form id="mistake-form" class="entry-card">
+            <div class="photo-panel">
+              <p class="eyebrow">拍照录题 · 少打一点字</p>
+              <p>拍清题干、选项和图表，识别后请核对公式与数字。</p>
+              <div class="photo-actions"><button id="take-photo" class="outline" type="button">拍照识题</button><button id="choose-photo" class="text-btn" type="button">从相册选择</button><button id="recognize-photo" class="text-btn" type="button" hidden>重新识别</button><button id="remove-photo" class="text-btn" type="button" hidden>移除照片</button></div>
+              <input id="camera-input" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden />
+              <input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+              <img id="photo-preview" alt="待识别的错题照片" hidden />
+              <p id="photo-status" role="status" aria-live="polite">支持 JPG、PNG、WebP；照片仅用于本次识别。</p>
+            </div>
+            <p class="model-help">思芽 · GPT-5.4</p>
+            <p class="model-help">先核验解法和你的思路，再逐步引导复盘。照片识别后请核对题目内容。</p>
+            <label>这是一道什么题？<textarea id="question" maxlength="10000" required placeholder="例如：一个班有 50 人，女生占 40%，女生有多少人？"></textarea></label>
+            <div class="form-row"><label>你的答案是？<input id="my-answer" maxlength="10000" required placeholder="例如：40 人" /></label><label>正确答案是？<input id="correct-answer" maxlength="10000" required placeholder="例如：20 人" /></label></div>
+            <label>你当时是怎么想的？<textarea id="thinking" maxlength="10000" required placeholder="例如：我觉得 40% 就是 40，所以直接写了 40 人。"></textarea></label>
+            <div id="entry-class"></div>
+            <button class="primary wide" type="submit">开始和思芽一起复盘 <span>→</span></button>
+          </form>
+        </section>
+
+        <section id="chat" class="page">
+          <header class="simple-header compact"><p class="eyebrow">第 2 步，共 2 步 · 引导式复盘</p><h1>别急，让我们回到当时。</h1><p id="chat-intro">思芽会结合题目和你的回答，每次聚焦一个问题，陪你找到真正的卡点。</p><div class="stage-bar"><span class="stage-pill static" id="chat-stage-pill"></span><span class="quick-tag" id="quick-tag" hidden>⚡ 快速复盘模式</span><label class="stage-switch">切换阶段<select id="chat-stage"><option value="primary">小学阶段</option><option value="middle">中学阶段</option><option value="university">大学阶段</option><option value="adult">成年学习者</option></select></label></div></header>
+          <div class="chat-layout"><div class="problem-note"><p class="eyebrow">本次错题</p><p id="chat-question"></p><div><span>你的答案</span><b id="chat-my-answer"></b></div><div><span>正确答案</span><b id="chat-correct-answer"></b></div></div><div class="chat-card"><p id="chat-status" class="chat-status" role="status"></p><div id="messages" class="messages" role="log" aria-live="polite"></div><form id="chat-form" class="chat-input"><input id="chat-answer" maxlength="4000" aria-label="你的回答" autocomplete="off" placeholder="在这里写下你的想法…" /><button class="send" type="submit">↑</button></form><div class="chat-actions"><button id="retry-chat" class="text-btn" type="button" hidden>重试 AI</button><button id="summarize-chat" class="text-btn" type="button">整理本次复盘</button></div></div></div>
+        </section>
+
+        <section id="self-reflect" class="page">
+ <header class="simple-header"><p class="eyebrow">我的反思 · 写给未来的自己</p><h1>把这次发现，变成自己的理解。</h1><p>思芽已经整理了本次对话。在查看完整分析前，试着用自己的话留下一个发现。你可以只写一项，也可以跳过。</p></header>
+ <form id="self-reflect-form" class="entry-card reflection-card"><div id="reflection-quotes"></div><label>这道题，我错在哪里？<textarea id="reflection-where" maxlength="2000" placeholder="我在……这一步出了错"></textarea></label><label>为什么会犯这个错误？<textarea id="reflection-why" maxlength="2000" placeholder="当时我以为……"></textarea></label><label>下一次遇到类似的问题，我会怎么做？<textarea id="reflection-next" maxlength="2000" placeholder="下次我会先……"></textarea></label><div class="record-actions"><button id="reflection-save" class="primary" type="submit">保存我的反思，查看日记 →</button><button id="reflection-skip" class="outline" type="button">暂不填写</button></div><p class="muted-note">这里的内容来自你本人，和思芽生成的分析分开保存。</p></form>
+ </section>
+ <section id="result" class="page">
+          <header class="result-head"><div><p class="eyebrow">复盘完成 · 你的错题日记</p><h1>你已经找到关键线索了。<span>✦</span></h1></div><button class="outline" data-go="new">+ 再记一道</button></header>
+          <article class="diary-paper"><div class="paper-top"><span id="result-subject" class="tag">待确认</span><span id="result-stage" class="tag stage-tag"></span><span id="result-date"></span></div><h2 id="result-question"></h2><div id="result-class"></div><div class="insight-grid"><div class="insight main-insight"><p class="eyebrow">这次真正的卡点</p><div id="error-title" class="error-tags"></div><p id="error-detail"></p></div><div class="insight"><p class="eyebrow">下次防错动作</p><h3 id="action-title"></h3><p id="action-detail"></p></div></div><div class="evidence-box"><p class="eyebrow">题目中的依据</p><p id="evidence-text"></p></div><div class="quote"><span>“</span><p id="reminder"></p></div><div class="correct-path"><p class="eyebrow">正确思路小结</p><p id="correct-path-text"></p></div><div id="result-self-reflection"></div><section class="practice" aria-labelledby="practice-heading"><p class="eyebrow">举一反三 · 同类练习</p><h3 id="practice-heading">换一道题，检验同一个易错点</h3><p id="practice-status" role="status"></p><div class="practice-toolbar"><button id="practice-start" class="primary" type="button">开始同类练习</button><button id="practice-skip" class="outline" type="button">暂不练习</button></div><p id="practice-question"></p><button id="practice-retry" class="outline" type="button" hidden>重试生成同类题</button><form id="practice-form" hidden><label>你的答案与思路<textarea id="practice-answer" maxlength="4000" required placeholder="请写下答案和关键步骤，检查是否避开了刚才的易错点。"></textarea></label><fieldset class="confidence-field" id="confidence-field"><legend>你对自己的答案有多大把握？ <small>选填 · 在批改前记录</small></legend><div class="confidence-options"><label><input type="radio" name="confidence" value="very">非常确定</label><label><input type="radio" name="confidence" value="fair">比较确定</label><label><input type="radio" name="confidence" value="low">不太确定</label><label><input type="radio" name="confidence" value="guess">基本是猜的</label></div><button class="text-btn" type="button" id="confidence-clear">不记录 / 清除选择</button><p class="muted-note">没有标准答案，真实判断即可；不选择也能提交。</p></fieldset><button id="practice-submit" class="primary" type="submit">提交答案</button></form><div id="practice-feedback" aria-live="polite"></div></section><div class="paper-actions"><button class="primary" data-go="diary">收藏这篇日记 <span>→</span></button><button class="text-btn" data-go="report">看看成长报告</button></div></article>
+        </section>
+
+        <section id="diary" class="page"><header class="simple-header compact"><p class="eyebrow">我的错题日记</p><h1>每一次“原来如此”，都在积累。</h1></header><div id="diary-metrics" class="metrics"></div><div class="filters"><input id="diary-search" placeholder="搜索题目、知识点或错因" aria-label="搜索错题"><select id="filter-subject" aria-label="学科"></select><select id="filter-module" aria-label="模块"></select><select id="filter-point" aria-label="知识点"></select><select id="filter-goal" aria-label="学习目标"></select><select id="filter-cause" aria-label="错因"></select><select id="filter-state" aria-label="掌握状态"><option value="">全部状态</option><option value="due">待巩固及到期复习</option><option value="garden-seed">种子 · 待复盘</option><option value="garden-sprout">萌芽 · 待检验</option><option value="garden-leaf">展叶 · 初步掌握</option><option>首次独立做对</option><option>再次独立做对</option><option>仍需巩固</option><option>尚未检验</option></select><select id="filter-time" aria-label="记录时间"><option value="">全部时间</option><option value="week">最近7天</option><option value="month">最近30天</option></select><button class="outline" id="clear-filters">清空筛选</button></div><div id="diary-list" class="diary-list"></div></section>
+        <section id="report" class="page"><header class="simple-header compact"><p class="eyebrow">学习回顾</p><h1>你的成长报告</h1><p>从重复出现的错题中，找到最值得改变的小习惯。</p></header><div id="report-class"></div><div id="report-garden"></div><div id="report-content"></div><div id="reflection-report"></div><div id="confidence-report"></div></section>
+<section id="detail" class="page"><header class="simple-header compact"><button class="back" data-go="diary">← 返回错题日记</button><p class="eyebrow">学习档案</p><h1>完整错题日记</h1></header><div id="detail-content"></div></section>
+<section id="profile" class="page"><header class="simple-header compact"><p class="eyebrow">我的账户 · 本机演示</p><h1>个人主页</h1><p>管理学习阶段、班级和使用身份。</p></header><div class="report-card"><h2>我的资料</h2><label>昵称<input id="profile-name" maxlength="30" placeholder="同学"></label><p id="profile-role"></p><button class="outline" id="switch-role">切换学生 / 教师身份</button></div>          <section id="stage-settings" class="stage-card" aria-labelledby="stage-heading"><div class="stage-card-head"><div><p class="eyebrow">个性化设置</p><h2 id="stage-heading">我的学习阶段</h2><p id="stage-current" class="stage-current"></p></div><p class="stage-note">思芽会按阶段调整引导风格、问题难度和回复长度。设置保存在本机浏览器中。</p></div><div class="stage-options" role="radiogroup" aria-label="选择学习阶段"></div><h3>学习目标（可多选）</h3><div id="goal-options"></div></section><div id="class-card" class="report-card spaced"><h2>我的班级</h2><p id="class-status"></p><p class="muted-note">班级功能为课堂展示原型。输入演示班级码 2026A，可体验加入班级的流程；不会上传真实学习记录。</p><label>班级码<input id="class-code" placeholder="2026A"></label><button class="primary" id="join-class">加入班级</button> <button class="outline" id="leave-class">退出班级</button></div><div class="report-card spaced"><h2>复习提醒</h2><label>复习间隔<select id="review-interval"><option value="1">1天</option><option value="3">3天</option><option value="7">7天</option></select></label><p class="muted-note">在主页提示到期错题，不发送系统通知。</p><h3>数据管理</h3><p class="muted-note">记录保存在当前浏览器，不支持真实登录或跨设备同步。</p><button id="export-data" class="outline">导出学习记录</button> <button id="import-data" class="outline">导入学习记录</button><input type="file" id="import-file" accept="application/json" hidden></div></section>
+<section id="teacher" class="page"><header class="topbar"><div><p class="eyebrow">教师工作台 · 模拟数据</p><h1>班级学情总览</h1><p class="muted-note">仅用于课堂演示，不包含真实学生数据。</p></div><button class="avatar" data-go="profile">师</button></header><div id="teacher-content"></div></section>
+<div id="role-modal" class="modal" hidden><div class="modal-card"><p class="eyebrow">欢迎来到 再想一次</p><h2>请选择你的使用身份</h2><p>学生记录、反思并巩固错题；教师查看班级学情演示。</p><button class="role-option" id="choose-student"><b>我是学生 / 学习者</b><span>开始个人学习与错题复盘</span></button><button class="role-option" id="choose-teacher"><b>我是教师</b><span>查看模拟班级学情</span></button><p class="muted-note">之后可在个人主页切换身份。</p></div></div>
+      </main>
+    </div>
+    <div id="toast" class="toast"></div>
+    <script src="classification.js"></script><script src="classification-ui.js"></script><script src="growth.js"></script><script src="app.js"></script>
+  </body>
+</html>
